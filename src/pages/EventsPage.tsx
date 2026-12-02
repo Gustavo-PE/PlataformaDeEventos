@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays,
   MapPin,
@@ -21,6 +21,12 @@ export function EventsPage() {
   const [filter, setFilter] = useState<DateFilter>('all')
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null)
   const [busy, setBusy] = useState(false)
+  const [heroShown, setHeroShown] = useState(false)
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setHeroShown(true))
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
 
   const registeredIds = useMemo(
     () => new Set(registrations.map((item) => item.event_id)),
@@ -65,10 +71,10 @@ export function EventsPage() {
       <section className="explore-hero">
         <div className="hero-orb hero-orb-one" />
         <div className="hero-orb hero-orb-two" />
-        <div className="explore-hero-copy">
+        <div className={`explore-hero-copy t-stagger ${heroShown ? 'is-shown' : ''}`}>
           <span className="hero-kicker"><Sparkles size={16} /> Viva algo novo</span>
-          <h2>Experiências que conectam pessoas e ideias.</h2>
-          <p>Escolha seu próximo evento e reserve seu lugar em poucos segundos.</p>
+          <h2 className="t-stagger-line t-stagger-line--1">Experiências que conectam pessoas e ideias.</h2>
+          <p className="t-stagger-line t-stagger-line--2">Escolha seu próximo evento e reserve seu lugar em poucos segundos.</p>
         </div>
         <div className="hero-stats">
           <div><strong>{events.filter((item) => item.status === 'published').length}</strong><span>eventos disponíveis</span></div>

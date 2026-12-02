@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   ArrowRight,
   CalendarCheck2,
@@ -22,6 +22,12 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [revealShown, setRevealShown] = useState(false)
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setRevealShown(true))
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
 
   if (user) return <Navigate replace to="/eventos" />
 
@@ -61,12 +67,12 @@ export function LoginPage() {
         <div className="auth-showcase-glow auth-glow-one" />
         <div className="auth-showcase-glow auth-glow-two" />
         <Logo />
-        <div className="auth-showcase-copy">
+        <div className={`auth-showcase-copy t-stagger ${revealShown ? 'is-shown' : ''}`}>
           <span className="auth-kicker">
             <CalendarCheck2 size={17} /> Sua próxima experiência começa aqui
           </span>
-          <h1>Momentos incríveis merecem uma agenda simples.</h1>
-          <p>
+          <h1 className="t-stagger-line t-stagger-line--1">Momentos incríveis merecem uma agenda simples.</h1>
+          <p className="t-stagger-line t-stagger-line--2">
             Encontre eventos, confirme sua participação e acompanhe tudo em um
             só lugar.
           </p>
@@ -86,11 +92,11 @@ export function LoginPage() {
 
       <section className="auth-form-side">
         <div className="auth-mobile-logo"><Logo /></div>
-        <div className="auth-form-card">
-          <div className="auth-form-heading">
-            <span>{mode === 'login' ? 'Bem-vindo de volta' : 'Crie sua conta'}</span>
-            <h2>{mode === 'login' ? 'Entre na sua conta' : 'Comece a descobrir eventos'}</h2>
-            <p>
+        <div className={`auth-form-card t-input-wrap ${error ? 'is-error' : ''}`}>
+          <div className={`auth-form-heading t-stagger ${revealShown ? 'is-shown' : ''}`}>
+            <span className="t-stagger-line t-stagger-line--1">{mode === 'login' ? 'Bem-vindo de volta' : 'Crie sua conta'}</span>
+            <h2 className="t-stagger-line t-stagger-line--2">{mode === 'login' ? 'Entre na sua conta' : 'Comece a descobrir eventos'}</h2>
+            <p className="t-stagger-line t-stagger-line--3">
               {mode === 'login'
                 ? 'Use seus dados para acessar sua agenda.'
                 : 'Leva menos de um minuto para se cadastrar.'}
@@ -103,7 +109,13 @@ export function LoginPage() {
             </div>
           )}
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form
+            className={`auth-form t-input ${error ? 'is-error is-shaking' : ''}`}
+            onInput={() => {
+              if (error) setError(null)
+            }}
+            onSubmit={handleSubmit}
+          >
             {mode === 'signup' && (
               <>
                 <label>
@@ -150,7 +162,7 @@ export function LoginPage() {
               </span>
             </label>
 
-            {error && <p className="form-message form-error">{error}</p>}
+            {error && <p className="form-message form-error t-error-msg">{error}</p>}
             {message && <p className="form-message form-success">{message}</p>}
 
             <button className="button button-primary auth-submit" disabled={loading} type="submit">

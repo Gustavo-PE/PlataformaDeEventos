@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useTransitionPresence } from '../hooks/useTransitionPresence'
 import { initials } from '../lib/format'
 import { Logo } from './Logo'
 
@@ -29,6 +30,11 @@ export function AppLayout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
+  const accountTransition = useTransitionPresence(
+    accountOpen,
+    '--dropdown-close-dur',
+    150,
+  )
   const accountRef = useRef<HTMLDivElement>(null)
   const page = pageTitles[location.pathname] ?? pageTitles['/eventos']
   const isAdmin = profile?.role === 'admin'
@@ -146,8 +152,13 @@ export function AppLayout() {
               <ChevronDown className="account-chevron" size={17} />
             </button>
 
-            {accountOpen && (
-              <div className="topbar-account-menu" role="menu">
+            {accountTransition.present && (
+              <div
+                aria-hidden={!accountOpen}
+                className={`topbar-account-menu t-dropdown ${accountTransition.phase === 'open' ? 'is-open' : ''} ${accountTransition.phase === 'closing' ? 'is-closing' : ''}`}
+                data-origin="top-right"
+                role="menu"
+              >
                 <div className="account-menu-profile">
                   <span className="avatar">{initials(profile?.full_name)}</span>
                   <div>
@@ -156,7 +167,12 @@ export function AppLayout() {
                     <span>{user?.email}</span>
                   </div>
                 </div>
-                <button onClick={handleSignOut} role="menuitem" type="button">
+                <button
+                  onClick={handleSignOut}
+                  role="menuitem"
+                  tabIndex={accountOpen ? 0 : -1}
+                  type="button"
+                >
                   <LogOut size={18} />
                   <span>
                     <strong>Sair da conta</strong>
