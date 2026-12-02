@@ -2,6 +2,29 @@
 
 Trabalho acadêmico de uma plataforma de agendamento de eventos construída com React, Node.js e Supabase.
 
+## Interface web
+
+A aplicação React contém:
+
+- login e criação de conta pelo Supabase Auth;
+- catálogo pesquisável de eventos;
+- modal de detalhes e inscrição;
+- agenda de eventos do usuário e cancelamento de inscrição;
+- painel administrativo para criar, publicar e cancelar eventos;
+- gerenciamento e cadastro de locais;
+- layout responsivo para desktop e celular;
+- modo demonstração automático enquanto o Supabase não estiver configurado.
+
+Para executar o frontend:
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Sem um `.env` válido, a aplicação utiliza dados locais de demonstração. Depois de preencher `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, autenticação, eventos, locais e inscrições passam a usar o banco com RLS.
+
 ## Escopo inicial do banco
 
 - cadastro e perfil de usuários integrado ao Supabase Auth;
