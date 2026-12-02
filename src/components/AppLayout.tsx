@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Building2,
   CalendarDays,
@@ -28,8 +28,28 @@ export function AppLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const accountRef = useRef<HTMLDivElement>(null)
   const page = pageTitles[location.pathname] ?? pageTitles['/eventos']
   const isAdmin = profile?.role === 'admin'
+
+  useEffect(() => {
+    const closeAccountMenu = (event: MouseEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setAccountOpen(false)
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false)
+    }
+
+    document.addEventListener('mousedown', closeAccountMenu)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeAccountMenu)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
 
   const closeMenu = () => setMenuOpen(false)
   const handleSignOut = async () => {
@@ -94,16 +114,6 @@ export function AppLayout() {
           </NavLink>
         )}
 
-        <div className="sidebar-profile">
-          <span className="avatar">{initials(profile?.full_name)}</span>
-          <div>
-            <strong>{profile?.full_name ?? 'Usuário'}</strong>
-            <small>{isAdmin ? 'Administrador' : 'Participante'}</small>
-          </div>
-          <button aria-label="Sair" onClick={handleSignOut} type="button">
-            <LogOut size={18} />
-          </button>
-        </div>
       </aside>
 
       <div className="app-main">
@@ -120,14 +130,42 @@ export function AppLayout() {
             <span>{page.eyebrow}</span>
             <h1>{page.title}</h1>
           </div>
-          <button className="topbar-user" type="button">
-            <span className="avatar avatar-small">{initials(profile?.full_name)}</span>
-            <span className="topbar-user-copy">
-              <strong>{profile?.full_name?.split(' ')[0] ?? 'Usuário'}</strong>
-              <small>{user?.email}</small>
-            </span>
-            <ChevronDown size={17} />
-          </button>
+          <div className="topbar-account" ref={accountRef}>
+            <button
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              className={`topbar-user ${accountOpen ? 'topbar-user-open' : ''}`}
+              onClick={() => setAccountOpen((current) => !current)}
+              type="button"
+            >
+              <span className="avatar avatar-small">{initials(profile?.full_name)}</span>
+              <span className="topbar-user-copy">
+                <strong>{profile?.full_name?.split(' ')[0] ?? 'Usuário'}</strong>
+                <small>{user?.email}</small>
+              </span>
+              <ChevronDown className="account-chevron" size={17} />
+            </button>
+
+            {accountOpen && (
+              <div className="topbar-account-menu" role="menu">
+                <div className="account-menu-profile">
+                  <span className="avatar">{initials(profile?.full_name)}</span>
+                  <div>
+                    <strong>{profile?.full_name ?? 'Usuário'}</strong>
+                    <small>{isAdmin ? 'Administrador' : 'Participante'}</small>
+                    <span>{user?.email}</span>
+                  </div>
+                </div>
+                <button onClick={handleSignOut} role="menuitem" type="button">
+                  <LogOut size={18} />
+                  <span>
+                    <strong>Sair da conta</strong>
+                    <small>Encerrar esta sessão</small>
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
         </header>
 
         {isDemo && (
